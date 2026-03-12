@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{TITLE}} - 阅读作业批注</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nav-bg: #1a2332;
+            --paper-bg: #faf8f3;
+            --text-color: #2c3e50;
+
+            /* Question Colors - customizable based on number of questions */
+            --q1-color: #fff3cd;
+            --q1-border: #ffc107;
+            --q2-color: #f8d7da;
+            --q2-border: #dc3545;
+            --q3-color: #d1ecf1;
+            --q3-border: #17a2b8;
+            --q4-color: #d4edda;
+            --q4-border: #28a745;
+            --q5-color: #e2d9f3;
+            --q5-border: #6f42c1;
+            --q6-color: #ffe8cc;
+            --q6-border: #fd7e14;
+
+            --annotation-bg: #f8f9fa;
+            --border-color: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--paper-bg);
+            color: var(--text-color);
+            line-height: 1.8;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background-color: var(--nav-bg);
+            color: white;
+            padding: 1.5rem 2rem;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        .top-nav h1 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-info {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .legend-q1 .legend-color { background-color: var(--q1-color); }
+        .legend-q2 .legend-color { background-color: var(--q2-color); }
+        .legend-q3 .legend-color { background-color: var(--q3-color); }
+        .legend-q4 .legend-color { background-color: var(--q4-color); }
+        .legend-q5 .legend-color { background-color: var(--q5-color); }
+        .legend-q6 .legend-color { background-color: var(--q6-color); }
+
+        /* Section Navigation */
+        .section-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--nav-bg);
+            padding: 0.8rem 2rem;
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            z-index: 100;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        .section-nav a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .section-nav a:hover {
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Dual Column Layout */
+        .dual-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Left Column - Paper Text */
+        .paper-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .paper-content h1, .paper-content h2, .paper-content h3 {
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--nav-bg);
+        }
+
+        .paper-content h2 {
+            border-bottom: 2px solid var(--nav-bg);
+            padding-bottom: 0.5rem;
+        }
+
+        .paper-content p {
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        /* Question Highlights */
+        mark {
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .q1 { background-color: var(--q1-color); }
+        .q2 { background-color: var(--q2-color); }
+        .q3 { background-color: var(--q3-color); }
+        .q4 { background-color: var(--q4-color); }
+        .q5 { background-color: var(--q5-color); }
+        .q6 { background-color: var(--q6-color); }
+
+        /* Right Column - Annotations */
+        .annotations {
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        .annotation-card {
+            background-color: var(--annotation-bg);
+            border-left: 4px solid;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .annotation-card.q1 { border-left-color: var(--q1-border); }
+        .annotation-card.q2 { border-left-color: var(--q2-border); }
+        .annotation-card.q3 { border-left-color: var(--q3-border); }
+        .annotation-card.q4 { border-left-color: var(--q4-border); }
+        .annotation-card.q5 { border-left-color: var(--q5-border); }
+        .annotation-card.q6 { border-left-color: var(--q6-border); }
+        .annotation-card.multi { border-left-color: #6c757d; }
+
+        .question-badges {
+            display: flex;
+            gap: 0.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .question-badge.q1 { background-color: var(--q1-color); color: #856404; }
+        .question-badge.q2 { background-color: var(--q2-color); color: #721c24; }
+        .question-badge.q3 { background-color: var(--q3-color); color: #0c5460; }
+        .question-badge.q4 { background-color: var(--q4-color); color: #155724; }
+        .question-badge.q5 { background-color: var(--q5-color); color: #383d41; }
+        .question-badge.q6 { background-color: var(--q6-color); color: #e8590c; }
+
+        .annotation-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .annotation-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Worksheet Answers Section */
+        .worksheet-answers {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: 'IBM Plex Sans', sans-serif;
+            margin-top: 3rem;
+        }
+
+        .worksheet-answers h2 {
+            color: var(--nav-bg);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .answer-card {
+            border-left: 5px solid;
+            padding: 1.5rem;
+            border-radius: 0 8px 8px 0;
+            background-color: var(--annotation-bg);
+        }
+
+        .answer-card.q1-card { border-left-color: var(--q1-border); }
+        .answer-card.q2-card { border-left-color: var(--q2-border); }
+        .answer-card.q3-card { border-left-color: var(--q3-border); }
+        .answer-card.q4-card { border-left-color: var(--q4-border); }
+        .answer-card.q5-card { border-left-color: var(--q5-border); }
+        .answer-card.q6-card { border-left-color: var(--q6-border); }
+
+        .answer-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .answer-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .answer-badge.q1 { background-color: var(--q1-color); color: #856404; }
+        .answer-badge.q2 { background-color: var(--q2-color); color: #721c24; }
+        .answer-badge.q3 { background-color: var(--q3-color); color: #0c5460; }
+        .answer-badge.q4 { background-color: var(--q4-color); color: #155724; }
+        .answer-badge.q5 { background-color: var(--q5-color); color: #383d41; }
+        .answer-badge.q6 { background-color: var(--q6-color); color: #e8590c; }
+
+        .answer-question {
+            font-size: 1rem;
+            color: var(--nav-bg);
+            font-weight: 500;
+        }
+
+        .answer-section {
+            margin-bottom: 1rem;
+        }
+
+        .answer-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .answer-label {
+            font-weight: 600;
+            color: var(--nav-bg);
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .answer-content {
+            font-family: 'Lora', serif;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .dual-column {
+                grid-template-columns: 1fr;
+            }
+
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-nav {
+                padding: 0.8rem 1rem;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .top-nav, .section-nav {
+                position: static;
+            }
+
+            .annotation-card, .answer-card {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <h1>{{TITLE}}</h1>
+        <div class="course-info">{{COURSE_INFO}}</div>
+        <div class="legend">
+            {{QUESTION_LEGEND}}
+        </div>
+    </nav>
+
+    <!-- Sticky Section Navigation -->
+    <nav class="section-nav">
+        <a href="#abstract">摘要</a>
+        <a href="#introduction">引言</a>
+        <a href="#methods">方法</a>
+        <a href="#results">结果</a>
+        <a href="#discussion">讨论</a>
+        <a href="#conclusion">结论</a>
+        <a href="#references">参考文献</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="dual-column">
+            <!-- Left Column: Paper Content -->
+            <div class="paper-content">
+                {{PAPER_CONTENT}}
+            </div>
+
+            <!-- Right Column: Annotations -->
+            <div class="annotations">
+                {{ANNOTATIONS}}
+            </div>
+        </div>
+
+        <!-- Worksheet Answer Index -->
+        <section class="worksheet-answers">
+            <h2>Worksheet 答题索引</h2>
+            <div class="answers-grid">
+                {{ANSWER_CARDS}}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "skill_name": "literature-annotator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "请批注这篇学术论文：Dong_2025_Forecasting_Tool_Annotation/annotation.pdf。我需要一个双栏布局的HTML文件，左边是原文，右边是中文批注，包含5种颜色标注（核心论点、关键概念、实证证据、让步反驳、方法论）。",
+      "expected_output": "An HTML file with dual-column layout, color-coded annotations, Chinese comments, and argument structure overview. A new folder should be created for the annotation.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "帮我阅读这个PDF文件并在阅读文件夹中创建批注HTML：/path/to/paper.pdf。我需要看到论文的论证结构分析，包括核心主张和论证强弱点。",
+      "expected_output": "A new folder created with annotation.html containing argument structure analysis, core thesis summary, and identification of strongest/weakest points.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you annotate this academic paper and create a reading note with highlighting? The paper is about machine learning applications in environmental science. I want to understand the argument structure.",
+      "expected_output": "An HTML annotation file with 5-color highlighting system (thesis, concepts, evidence, concessions, methodology) and Chinese annotations explaining each paragraph's function and logical role.",
+      "files": []
+    }
+  ]
+}

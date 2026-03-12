@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>论文批注 - {{TITLE}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy-dark: #0a1628;
+            --navy-light: #1a2744;
+            --paper-bg: #f8f6f1;
+            --paper-color: #2c2c2c;
+            --highlight-yellow: rgba(255, 235, 102, 0.5);
+            --highlight-red: rgba(255, 138, 128, 0.5);
+            --highlight-blue: rgba(138, 180, 248, 0.5);
+            --highlight-green: rgba(150, 230, 150, 0.5);
+            --highlight-purple: rgba(206, 167, 250, 0.5);
+            --border-color: #e0d8c8;
+            --annotation-bg: #fefefe;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: var(--paper-bg);
+            color: var(--paper-color);
+            line-height: 1.6;
+        }
+
+        /* 顶部导航栏 */
+        .top-nav {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-light) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .top-nav h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .top-nav .course-info {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.2rem;
+            font-size: 0.85rem;
+            margin-top: 0.8rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        .legend-item span:first-child {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .legend-item span:last-child {
+            font-size: 0.8rem;
+        }
+
+        .legend-yellow { background: var(--highlight-yellow); }
+        .legend-red { background: var(--highlight-red); }
+        .legend-blue { background: var(--highlight-blue); }
+        .legend-green { background: var(--highlight-green); }
+        .legend-purple { background: var(--highlight-purple); }
+
+        /* 章节导航条 */
+        .chapter-nav {
+            background: #fff;
+            border-bottom: 2px solid var(--border-color);
+            padding: 0.8rem 2rem;
+            position: sticky;
+            top: 130px;
+            z-index: 999;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .chapter-nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .chapter-nav a {
+            color: var(--navy-dark);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .chapter-nav a:hover {
+            background: var(--navy-light);
+            color: white;
+        }
+
+        /* 主体内容 */
+        .main-content {
+            width: 98%;
+            max-width: 2000px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+            display: block;
+        }
+
+        /* 左栏 - 论文原文 */
+        .paper-content {
+            width: 100%;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .paper-content h2 {
+            font-family: 'Lora', serif;
+            font-size: 1.5rem;
+            color: var(--navy-dark);
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .paper-content h3 {
+            font-family: 'Lora', serif;
+            font-size: 1.2rem;
+            color: var(--navy-light);
+            margin: 1.5rem 0 0.8rem;
+        }
+
+        .paper-content p {
+            font-family: 'Lora', serif;
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 1.2rem;
+            text-align: justify;
+        }
+
+        /* 高亮样式 */
+        .hl-yellow { background: linear-gradient(180deg, transparent 60%, var(--highlight-yellow) 60%); }
+        .hl-red { background: linear-gradient(180deg, transparent 60%, var(--highlight-red) 60%); }
+        .hl-blue { background: linear-gradient(180deg, transparent 60%, var(--highlight-blue) 60%); }
+        .hl-green { background: linear-gradient(180deg, transparent 60%, var(--highlight-green) 60%); }
+        .hl-purple { background: linear-gradient(180deg, transparent 60%, var(--highlight-purple) 60%); }
+
+        /* 段落与批注配对容器 */
+        .section-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            align-items: start;
+        }
+
+        /* 左栏内容 */
+        .paper-section {
+            background: #fff;
+            padding: 0;
+        }
+
+        /* 右栏 - 批注 */
+        .annotation-panel {
+            height: fit-content;
+        }
+
+        .annotation-card {
+            background: var(--annotation-bg);
+            border-left: 4px solid var(--navy-light);
+            padding: 1rem;
+            border-radius: 0 6px 6px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .annotation-card.highlight-function { border-left-color: #e6b800; }
+        .annotation-card.highlight-evidence { border-left-color: #4a90d9; }
+        .annotation-card.highlight-rebuttal { border-left-color: #4caf50; }
+        .annotation-card.highlight-method { border-left-color: #9c27b0; }
+        .annotation-card.highlight-thesis { border-left-color: #f57c00; }
+        .annotation-card.highlight-technique { border-left-color: #009688; }
+        .annotation-card.highlight-weakness { border-left-color: #f44336; }
+
+        .annotation-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            margin-bottom: 0.5rem;
+        }
+
+        .label-function { background: #ffe082; color: #5a4a00; }
+        .label-logic { background: #90caf9; color: #002a5a; }
+        .label-technique { background: #a5d6a7; color: #004a00; }
+        .label-weakness { background: #ffccbc; color: #5a0000; }
+
+        .annotation-card h4 {
+            font-size: 0.9rem;
+            color: var(--navy-dark);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .annotation-card p {
+            font-size: 0.85rem;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .annotation-card .note {
+            font-style: italic;
+            color: #666;
+            font-size: 0.8rem;
+            padding-left: 0.8rem;
+            border-left: 2px solid #ddd;
+        }
+
+        /* 底部论证结构总览 */
+        .structure-overview {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-light) 100%);
+            color: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+
+        .structure-overview h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .structure-overview h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .logic-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .logic-step {
+            background: rgba(255,255,255,0.1);
+            padding: 0.8rem 1.2rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .logic-arrow {
+            color: rgba(255,255,255,0.5);
+            font-size: 1.5rem;
+            align-self: center;
+        }
+
+        .core-claim {
+            background: rgba(255,235,102,0.2);
+            padding: 1rem 1.5rem;
+            border-left: 4px solid #ffe082;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .core-claim h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: #ffe082;
+            margin-top: 0;
+        }
+
+        .core-claim p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .strength-weakness {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .strength, .weakness {
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .strength {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid #4caf50;
+        }
+
+        .weakness {
+            background: rgba(244, 67, 54, 0.2);
+            border-left: 4px solid #f44336;
+        }
+
+        .strength h3, .weakness h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .strength h3 { color: #81c784; }
+        .weakness h3 { color: #ef5350; }
+
+        .strength p, .weakness p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .annotation-panel {
+                position: static;
+            }
+
+            .chapter-nav {
+                top: 130px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav h1 {
+                font-size: 1.1rem;
+            }
+
+            .legend {
+                gap: 0.5rem;
+            }
+
+            .main-content {
+                padding: 0 1rem;
+            }
+
+            .paper-content {
+                padding: 1.5rem;
+            }
+
+            .strength-weakness {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="top-nav">
+        <h1>{{PAPER_TITLE}}</h1>
+        <p class="course-info">{{COURSE_INFO}}</p>
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-color legend-yellow"></span>
+                <span>核心论点</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color legend-red"></span>
+                <span>关键概念</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color legend-blue"></span>
+                <span>实证证据</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color legend-green"></span>
+                <span>让步/反驳</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color legend-purple"></span>
+                <span>方法论</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 章节导航条 -->
+    <div class="chapter-nav">
+        <ul>
+            <li><a href="#abstract">摘要</a></li>
+            <li><a href="#introduction">引言</a></li>
+            <li><a href="#method">方法</a></li>
+            <li><a href="#results">结果</a></li>
+            <li><a href="#discussion">讨论</a></li>
+            <li><a href="#conclusion">结论</a></li>
+        </ul>
+    </div>
+
+    <!-- 主体内容 -->
+    <main class="main-content">
+        <div class="paper-content">
+            {{PAPER_CONTENT}}
+        </div>
+
+        <!-- 底部论证结构总览 -->
+        <section class="structure-overview">
+            <h2>论证结构总览</h2>
+
+            <div class="core-claim">
+                <h3>核心主张（一句话版本）</h3>
+                <p>{{CORE_THESIS}}</p>
+            </div>
+
+            <h3>全文逻辑骨架</h3>
+            <div class="logic-flow">
+                {{LOGIC_SKELETON}}
+            </div>
+
+            <div class="strength-weakness">
+                <div class="strength">
+                    <h3>论证最强处</h3>
+                    <p>{{STRONGEST_POINT}}</p>
+                </div>
+                <div class="weakness">
+                    <h3>论证最弱处/潜在漏洞</h3>
+                    <p>{{WEAKEST_POINT}}</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 平滑滚动到锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // 高亮文本交互效果
+        document.querySelectorAll('.hl-yellow, .hl-red, .hl-blue, .hl-green, .hl-purple').forEach(el => {
+            el.style.cursor = 'pointer';
+            el.addEventListener('click', function() {
+                this.style.backgroundColor = this.style.backgroundColor === 'rgba(255, 255, 0, 0.3)' ? '' : 'rgba(255, 255, 0, 0.3)';
+            });
+        });
+    </script>
+</body>
+</html>
