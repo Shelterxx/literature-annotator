@@ -151,33 +151,59 @@ This ensures all materials related to one paper stay together for easy reference
 
 ## Design Specifications
 
+**IMPORTANT: Use the refined layout style with Lora serif font and gradient highlighting**
+
 ```css
 /* Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
-body { font-family: 'Lora', serif; }
-.ui-elements { font-family: 'IBM Plex Sans', sans-serif; }
+body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background-color: var(--paper-bg);
+}
 
-/* Colors */
---nav-bg: #1a2332;      /* Deep Navy Blue */
---paper-bg: #faf8f3;    /* Beige/Paper */
+/* Paper text uses Lora serif font */
+.paper-content p, .paper-content h2, .paper-content h3 {
+    font-family: 'Lora', serif;
+}
 
-/* Mode 1 Colors */
---highlight-yellow: #fff3cd;
---highlight-red: #f8d7da;
---highlight-blue: #d1ecf1;
---highlight-green: #d4edda;
---highlight-purple: #e2d9f3;
+/* Annotation text uses IBM Plex Sans */
+.annotation-card p, .annotation-card h4 {
+    font-family: 'IBM Plex Sans', sans-serif;
+}
 
-/* Mode 2 - Question Colors (assign dynamically) */
---q1-color: #fff3cd;    /* Can be customized per question */
---q2-color: #f8d7da;
---q3-color: #d1ecf1;
---q4-color: #d4edda;
---q5-color: #e2d9f3;
+/* CSS Variables - Refined Color System */
+:root {
+    --navy-dark: #0a1628;
+    --navy-light: #1a2744;
+    --paper-bg: #f8f6f1;
+    --paper-color: #2c2c2c;
 
---annotation-bg: #f8f9fa;
---annotation-border-left: 3px solid;
+    /* Semi-transparent highlight colors for gradient effect */
+    --highlight-yellow: rgba(255, 235, 102, 0.5);
+    --highlight-red: rgba(255, 138, 128, 0.5);
+    --highlight-blue: rgba(138, 180, 248, 0.5);
+    --highlight-green: rgba(150, 230, 150, 0.5);
+    --highlight-purple: rgba(206, 167, 250, 0.5);
+
+    --border-color: #e0d8c8;
+    --annotation-bg: #fefefe;
+}
+
+/* GRADIENT HIGHLIGHT STYLE - Use this for highlights */
+/* This creates a highlight effect on the bottom 40% of text only */
+.hl-yellow { background: linear-gradient(180deg, transparent 60%, var(--highlight-yellow) 60%); }
+.hl-red { background: linear-gradient(180deg, transparent 60%, var(--highlight-red) 60%); }
+.hl-blue { background: linear-gradient(180deg, transparent 60%, var(--highlight-blue) 60%); }
+.hl-green { background: linear-gradient(180deg, transparent 60%, var(--highlight-green) 60%); }
+.hl-purple { background: linear-gradient(180deg, transparent 60%, var(--highlight-purple) 60%); }
+
+/* For Worksheet Q&A mode - use solid background with mark tags */
+mark.q1 { background: var(--highlight-yellow); padding: 2px 4px; border-radius: 3px; }
+mark.q2 { background: var(--highlight-red); padding: 2px 4px; border-radius: 3px; }
+mark.q3 { background: var(--highlight-blue); padding: 2px 4px; border-radius: 3px; }
+mark.q4 { background: var(--highlight-green); padding: 2px 4px; border-radius: 3px; }
+mark.q5 { background: var(--highlight-purple); padding: 2px 4px; border-radius: 3px; }
 ```
 
 ---
@@ -188,28 +214,36 @@ body { font-family: 'Lora', serif; }
 
 **Important**: Use the `section-pair` structure for each paragraph and its annotation:
 
-```html
-<div class="paper-content">
-    <section id="abstract">
-        <h2>Abstract</h2>
+**CRITICAL LAYOUT NOTES:**
+- The entire paper content is wrapped in ONE `.paper-content` container
+- Each paragraph+annotation pair is a `.section-pair` with `grid-template-columns: 1fr 1fr`
+- The `.section-pair` creates the 2-column layout, NOT the parent container
 
-        <!-- 段落 + 批注配对 -->
-        <div class="section-pair">
-            <div class="paper-section">
-                <p><span class="hl-yellow">核心论点文本</span> <span class="hl-red">关键概念文本</span> <span class="hl-blue">证据文本</span></p>
-            </div>
-            <div class="annotation-panel">
-                <div class="annotation-card highlight-thesis">
-                    <span class="annotation-label label-function">核心论点</span>
-                    <h4>标题</h4>
-                    <p><strong>逻辑角色：</strong>段落作用</p>
-                    <p>详细批注内容</p>
-                    <p class="note">论证技巧</p>
+```html
+<!-- Single .paper-content wrapper for the entire document -->
+<main class="main-content">
+    <div class="paper-content">
+        <section id="abstract">
+            <h2>Abstract</h2>
+
+            <!-- Each paragraph gets its own section-pair grid -->
+            <div class="section-pair">
+                <div class="paper-section">
+                    <p><span class="hl-yellow">核心论点文本</span> <span class="hl-red">关键概念文本</span> <span class="hl-blue">证据文本</span></p>
+                </div>
+                <div class="annotation-panel">
+                    <div class="annotation-card highlight-thesis">
+                        <span class="annotation-label label-function">核心论点</span>
+                        <h4>标题</h4>
+                        <p><strong>逻辑角色：</strong>段落作用</p>
+                        <p>详细批注内容</p>
+                        <p class="note">论证技巧</p>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
-</div>
+        </section>
+    </div>
+</main>
 ```
 
 **Annotation card types:**
@@ -290,49 +324,146 @@ body { font-family: 'Lora', serif; }
 </div>
 ```
 
-**Full HTML template structure:**
+**Full HTML template structure (Mode 1 - Argument Analysis):**
 
 ```html
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>[Paper Title] - 阅读作业批注</title>
-    <style>[CSS styles with question colors]</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>论文批注 - [作者] ([年份]) [论文标题]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy-dark: #0a1628;
+            --navy-light: #1a2744;
+            --paper-bg: #f8f6f1;
+            --highlight-yellow: rgba(255, 235, 102, 0.5);
+            --highlight-red: rgba(255, 138, 128, 0.5);
+            --highlight-blue: rgba(138, 180, 248, 0.5);
+            --highlight-green: rgba(150, 230, 150, 0.5);
+            --highlight-purple: rgba(206, 167, 250, 0.5);
+        }
+
+        body { font-family: 'IBM Plex Sans', sans-serif; background: var(--paper-bg); }
+
+        .top-nav {
+            background: linear-gradient(135deg, var(--navy-dark), var(--navy-light));
+            color: white; padding: 1.5rem 2rem; position: sticky; top: 0; z-index: 1000;
+        }
+
+        .chapter-nav {
+            background: #fff; border-bottom: 2px solid #e0d8c8;
+            padding: 0.8rem 2rem; position: sticky; top: 130px; z-index: 999;
+        }
+
+        .chapter-nav ul { display: flex; list-style: none; gap: 2rem; }
+        .chapter-nav a { color: var(--navy-dark); text-decoration: none; padding: 0.4rem 0.8rem; border-radius: 4px; }
+        .chapter-nav a:hover { background: var(--navy-light); color: white; }
+
+        .main-content { width: 98%; max-width: 2000px; margin: 1rem auto; padding: 0 1rem; }
+
+        .paper-content { width: 100%; background: #fff; padding: 2rem; border-radius: 8px; }
+        .paper-content h2 { font-family: 'Lora', serif; font-size: 1.5rem; color: var(--navy-dark); border-bottom: 2px solid #e0d8c8; }
+        .paper-content h3 { font-family: 'Lora', serif; font-size: 1.2rem; color: var(--navy-light); }
+        .paper-content p { font-family: 'Lora', serif; line-height: 1.8; margin-bottom: 1.2rem; text-align: justify; }
+
+        /* GRADIENT HIGHLIGHTS - Use for Mode 1 */
+        .hl-yellow { background: linear-gradient(180deg, transparent 60%, var(--highlight-yellow) 60%); }
+        .hl-red { background: linear-gradient(180deg, transparent 60%, var(--highlight-red) 60%); }
+        .hl-blue { background: linear-gradient(180deg, transparent 60%, var(--highlight-blue) 60%); }
+        .hl-green { background: linear-gradient(180deg, transparent 60%, var(--highlight-green) 60%); }
+        .hl-purple { background: linear-gradient(180deg, transparent 60%, var(--highlight-purple) 60%); }
+
+        /* Section-pair creates the 2-column grid layout */
+        .section-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; align-items: start; }
+
+        .paper-section { background: #fff; padding: 0; }
+        .annotation-panel { height: fit-content; }
+
+        .annotation-card {
+            background: #fefefe; border-left: 4px solid var(--navy-light);
+            padding: 1rem; border-radius: 0 6px 6px 0; margin-bottom: 0.8rem;
+        }
+
+        .annotation-card.highlight-thesis { border-left-color: #f57c00; }
+        .annotation-card.highlight-evidence { border-left-color: #4a90d9; }
+        .annotation-card.highlight-rebuttal { border-left-color: #4caf50; }
+        .annotation-card.highlight-method { border-left-color: #9c27b0; }
+        .annotation-card.highlight-function { border-left-color: #e6b800; }
+        .annotation-card.highlight-concept { border-left-color: #e53935; }
+
+        .annotation-label {
+            font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+            padding: 0.2rem 0.5rem; border-radius: 3px; margin-bottom: 0.5rem;
+        }
+
+        .label-function { background: #ffe082; color: #5a4a00; }
+        .label-logic { background: #90caf9; color: #002a5a; }
+
+        .annotation-card h4 { font-size: 0.9rem; color: var(--navy-dark); margin-bottom: 0.5rem; }
+        .annotation-card p { font-family: 'IBM Plex Sans', sans-serif; font-size: 0.85rem; line-height: 1.6; }
+        .annotation-card .note { font-style: italic; color: #666; padding-left: 0.8rem; border-left: 2px solid #ddd; }
+
+        /* Bottom overview section */
+        .structure-overview {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--navy-dark), var(--navy-light));
+            color: white; padding: 2.5rem; border-radius: 12px; margin-top: 2rem;
+        }
+
+        .structure-overview h2 { color: white; border-bottom: 1px solid rgba(255,255,255,0.2); }
+
+        .logic-flow { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+        .logic-step { background: rgba(255,255,255,0.1); padding: 0.8rem 1.2rem; border-radius: 6px; }
+        .logic-arrow { font-size: 1.5rem; }
+
+        .core-claim { background: rgba(255,235,102,0.2); border-left: 4px solid #ffe082; padding: 1rem; margin: 1.5rem 0; }
+        .core-claim h3 { color: #ffe082; }
+
+        .strength-weakness { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .strength { background: rgba(76, 175, 80, 0.2); border-left: 4px solid #4caf50; padding: 1rem; }
+        .weakness { background: rgba(244, 67, 54, 0.2); border-left: 4px solid #f44336; padding: 1rem; }
+        .strength h3 { color: #81c784; }
+        .weakness h3 { color: #ef5350; }
+    </style>
 </head>
 <body>
     <nav class="top-nav">
-        <h1>[Title] - [Course Info]</h1>
+        <h1>[论文标题]</h1>
+        <p class="course-info">[作者] ([年份]) | [期刊] | [课程信息]</p>
         <div class="legend">
-            <span class="legend-q1">Q1: [Question text]</span>
-            <span class="legend-q2">Q2: [Question text]</span>
-            <!-- More questions -->
+            <div class="legend-item"><span class="legend-color legend-yellow"></span><span>核心论点</span></div>
+            <div class="legend-item"><span class="legend-color legend-red"></span><span>关键概念</span></div>
+            <div class="legend-item"><span class="legend-color legend-blue"></span><span>实证证据</span></div>
+            <div class="legend-item"><span class="legend-color legend-green"></span><span>让步/反驳</span></div>
+            <div class="legend-item"><span class="legend-color legend-purple"></span><span>方法论</span></div>
         </div>
     </nav>
 
-    <nav class="section-nav">[Section Links]</nav>
+    <div class="chapter-nav">
+        <ul>
+            <li><a href="#abstract">摘要</a></li>
+            <li><a href="#introduction">引言</a></li>
+            <li><a href="#methods">方法</a></li>
+            <li><a href="#results">结果</a></li>
+            <li><a href="#conclusion">结论</a></li>
+        </ul>
+    </div>
 
     <main class="main-content">
         <div class="paper-content">
-            <!-- All section-pair elements go here -->
+            <section id="abstract">
+                <h2>Abstract</h2>
+                <!-- section-pair elements go here -->
+            </section>
+            <!-- More sections -->
         </div>
-
-        <!-- Worksheet Answer Index -->
-        <section class="worksheet-answers">
-            <h2>Worksheet 答题索引</h2>
-            <div class="answers-grid">
-                <!-- Answer cards for each question -->
-                <div class="answer-card q1-card">
-                    <span class="answer-badge q1">Q1</span>
-                    <h3>[Question text]</h3>
-                    <div class="answer-content">
-                        <strong>核心论点:</strong> [Answer]
-                        <strong>关键证据:</strong> [Evidence]
-                        <strong>潜在反驳/局限:</strong> [Counterarguments]
-                    </div>
-                </div>
-            </div>
-        </section>
     </main>
 </body>
 </html>
